@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Watchlist {
+  id        Int           @id @default(autoincrement())
+  name      String        @db.VarChar(100)
+  isDefault Boolean       @default(false)
+  items     WatchlistItem[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([isDefault])
+}
+
+model WatchlistItem {
+  id          Int       @id @default(autoincrement())
+  watchlistId Int
+  assetSlug   String    @db.VarChar(50)
+  assetSymbol String    @db.VarChar(10)
+  watchlist   Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  addedAt     DateTime  @default(now())
+
+  @@unique([watchlistId, assetSlug])
+  @@index([assetSlug])
+}
+
+model PriceAlert {
+  id           Int      @id @default(autoincrement())
+  assetSlug    String   @db.VarChar(50)
+  assetSymbol  String   @db.VarChar(10)
+  targetPrice  Decimal  @db.Decimal(20, 8)
+  direction    String   @db.VarChar(10)
+  isActive     Boolean  @default(true)
+  isTriggered  Boolean  @default(false)
+  triggeredAt  DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([isActive, assetSlug])
+  @@index([triggeredAt])
+}
+
+model UserPreference {
+  id              Int      @id @default(autoincrement())
+  theme           String   @default("dark") @db.VarChar(10)
+  defaultCurrency String   @default("USD") @db.VarChar(10)
+  refreshInterval Int      @default(30)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
